@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Game | Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== ธีมสีน้ำเงิน - ขาว (Executive Blue & White Control Room) ===== */
+    :root {
+      --blue-dark: #0c2d6b;
+      --blue-main: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --white: #ffffff;
+      --border: #dbeafe;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --green-main: #16a34a;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+      --red-main: #dc2626;
+      --gold: #f59e0b;
+      --silver: #64748b;
+      --bronze: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Prompt', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #dce9ff 0%, #f2f7ff 40%, #f8fbff 100%);
+      color: var(--text-main);
+    }
+
+    /* ===== แถบหัวแสดงสถานะด้านบน ===== */
+    .topbar {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-main) 100%);
+      color: var(--white);
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(12, 45, 107, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #dbeafe;
+    }
+
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: var(--white);
+    }
+    .status-pill.open {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: #86efac;
+    }
+    .status-pill.locked {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: #fca5a5;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ===== โครงร่างหลัก ===== */
+    .container {
+      max-width: 1060px;
+      margin: 24px auto 52px;
+      padding: 0 16px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 18px;
+      display: none;
+      line-height: 1.5;
+    }
+    .alert.show { display: block; }
+    .alert.success { background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
+    .alert.error { background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
+    .alert.info { background: var(--blue-soft); color: var(--blue-dark); border: 1px solid var(--blue-border); }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 780px) {
+      .grid-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(29, 78, 216, 0.08);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 19px;
+      color: var(--blue-dark);
+    }
+    .card-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* ===== โซนควบคุม เปิด/ปิด ระบบเกม ===== */
+    .control-status-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .control-label { font-size: 13px; color: var(--text-muted); }
+    .control-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .control-value.open { color: var(--green-text); }
+    .control-value.locked { color: var(--red-text); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.06s, background 0.15s, box-shadow 0.15s;
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled {
+      background: #cbd5e1 !important;
+      color: #f8fafc !important;
+      cursor: not-allowed;
+      box-shadow: none !important;
+    }
+
+    .btn-open {
+      background: var(--green-main);
+      color: var(--white);
+      flex: 1;
+      min-width: 140px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+    .btn-open:hover:not(:disabled) { background: #15803d; }
+
+    .btn-lock {
+      background: var(--red-main);
+      color: var(--white);
+      flex: 1;
+      min-width: 140px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+    .btn-lock:hover:not(:disabled) { background: #b91c1c; }
+
+    .btn-primary {
+      background: var(--blue-main);
+      color: var(--white);
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+
+    .btn-refresh {
+      background: var(--blue-soft);
+      color: var(--blue-main);
+      border: 1.5px solid var(--blue-border);
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+    .btn-refresh:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--blue-main);
+    }
+
+    /* ===== โซนสุ่มเลขนำโชค ===== */
+    .lucky-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 112px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid var(--blue-border);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .lucky-number {
+      font-size: 64px;
+      font-weight: 800;
+      color: var(--blue-dark);
+      line-height: 1;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .lucky-number.rolling {
+      color: var(--blue-main);
+      animation: pulseRoll 0.18s infinite alternate;
+    }
+    .lucky-number.pop {
+      animation: popReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes pulseRoll {
+      from { transform: scale(0.92); opacity: 0.7; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes popReveal {
+      0% { transform: scale(0.6); }
+      65% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== โซนตารางคะแนน Top 10 Leaderboard ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 420px;
+    }
+    thead {
+      background: var(--blue-dark);
+      color: var(--white);
+    }
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 14.5px;
+    }
+    th.right, td.right { text-align: right; }
+    th.center, td.center { text-align: center; }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:nth-child(even) { background: #f8fbff; }
+    tbody tr:hover { background: #eff6ff; }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 14px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .rank-1 { background: #fef3c7; color: #92400e; border: 1.5px solid var(--gold); }
+    .rank-2 { background: #f1f5f9; color: #334155; border: 1.5px solid #94a3b8; }
+    .rank-3 { background: #ffedd5; color: var(--bronze); border: 1.5px solid #fb923c; }
+
+    .player-id {
+      font-weight: 600;
+      color: var(--blue-dark);
+    }
+    .nav-amount {
+      font-weight: 700;
+      color: var(--blue-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .empty-row {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 1. แถบแสดงสถานะด้านบน ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">★</div>
+        <div>
+          <h1>Portfolio Game — Dashboard</h1>
+          <p>แผงควบคุมสำหรับผู้ดูแลเกม (Admin Control Panel)</p>
+        </div>
+      </div>
+
+      <div class="top-badges">
+        <span id="round-pill" class="top-pill">รอบปัจจุบัน: กำลังโหลด...</span>
+        <span id="status-pill" class="top-pill status-pill">
+          <span class="dot"></span>สถานะ: กำลังเช็ก...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="global-alert" class="alert"></div>
+
+    <div class="grid-top">
+      <!-- ===== 2. ปุ่มควบคุม เปิด/ปิด ระบบเกม ===== -->
+      <section class="card">
+        <h2>ควบคุมเปิด / ปิด ระบบเกม</h2>
+        <p class="card-desc">สั่งสลับสถานะการรับแผนของผู้เล่น (บันทึกลงช่อง Settings!E2 ทันที)</p>
+
+        <div class="control-status-box">
+          <div>
+            <div class="control-label">สถานะปัจจุบัน</div>
+            <div id="control-status-text" class="control-value">-</div>
+          </div>
+          <button class="btn-refresh" onclick="loadInitialStatus()">เช็กสถานะ</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-open" class="btn-open" onclick="toggleGameStatus('Open')">
+            เปิดรับแผน (Open)
+          </button>
+          <button id="btn-lock" class="btn-lock" onclick="toggleGameStatus('Locked')">
+            ปิดรับแผน (Locked)
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== 3. โซนสุ่มเลขนำโชค (1–10) ===== -->
+      <section class="card">
+        <h2>สุ่มเลขนำโชคประจำรอบ</h2>
+        <p class="card-desc">สุ่มจำนวนเต็ม 1–10 และบันทึกลงช่อง Settings!F4 อัตโนมัติ</p>
+
+        <div class="lucky-display">
+          <div id="lucky-display-num" class="lucky-number">-</div>
+        </div>
+
+        <button id="btn-roll" class="btn-primary" onclick="drawLuckyNumber()">
+          สุ่มเลขนำโชค (1–10)
+        </button>
+      </section>
+    </div>
+
+    <!-- ===== 4. โซนตารางคะแนน Top 10 Leaderboard ===== -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>ตารางคะแนน Top 10 Leaderboard</h2>
+          <p class="card-desc" style="margin:4px 0 0;">ดึงข้อมูลสดจากแท็บ LeaderBoard ช่วง A2:B11 เรียงจากยอดเงิน NAV มากไปน้อย</p>
+        </div>
+        <button id="btn-leaderboard" class="btn-refresh" onclick="loadLeaderboard()">
+          ดึงคะแนนล่าสุด (Refresh Scores)
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center" style="width: 90px;">อันดับ</th>
+              <th>รหัสผู้เล่น (ID)</th>
+              <th class="right">ยอดเงิน NAV (บาท)</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr>
+              <td colspan="3" class="empty-row">กดปุ่ม "ดึงคะแนนล่าสุด (Refresh Scores)" เพื่อแสดงอันดับ 1–10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-meta">
+        <span id="last-updated">อัปเดตล่าสุด: -</span>
+        <span>เชื่อมต่อ Google Sheets โดยตรง</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== URL ของ Google Apps Script Web App =====
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyxRoRDeUCEhUvgam9D1UqZIW8Zzcd3ywEBmlSWqA4nGMTQcUFm9PedXxneY-qWlhaf/exec';
+
+    let isRolling = false;
+
+    function showAlert(message, type) {
+      const el = document.getElementById('global-alert');
+      el.textContent = message;
+      el.className = 'alert show ' + type;
+    }
+
+    function formatNAV(num) {
+      return Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function updateStatusUI(isOpen, round, luckyNumber) {
+      if (round !== undefined && round !== null && round !== '') {
+        document.getElementById('round-pill').textContent = 'รอบปัจจุบัน: ' + round;
+      }
+
+      const statusPill = document.getElementById('status-pill');
+      const statusText = document.getElementById('control-status-text');
+
+      if (isOpen) {
+        statusPill.innerHTML = '<span class="dot"></span>สถานะ: Open';
+        statusPill.className = 'top-pill status-pill open';
+        statusText.textContent = 'Open (เปิดรับแผน)';
+        statusText.className = 'control-value open';
+      } else {
+        statusPill.innerHTML = '<span class="dot"></span>สถานะ: Locked';
+        statusPill.className = 'top-pill status-pill locked';
+        statusText.textContent = 'Locked (ปิดรับแผน)';
+        statusText.className = 'control-value locked';
+      }
+
+      if (luckyNumber !== undefined && luckyNumber !== null && luckyNumber !== '') {
+        document.getElementById('lucky-display-num').textContent = luckyNumber;
+      }
+    }
+
+    async function parseJsonSafe(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('หลังบ้านยังตอบกลับเป็น HTML แทน JSON (กรุณาเช็กว่าอัปเดต Code.gs และ Deploy เวอร์ชันใหม่แล้ว)');
+      }
+    }
+
+    // โหลดสถานะเริ่มต้น + ตารางคะแนนทันทีเมื่อเปิดหน้าเว็บ
+    window.onload = function () {
+      loadInitialStatus();
+      loadLeaderboard();
+    };
+
+    // 1. ดึงสถานะรอบปัจจุบัน + Open/Locked + เลขนำโชคปัจจุบัน
+    async function loadInitialStatus() {
+      try {
+        const res = await fetch(API_URL + '?action=status', { method: 'GET' });
+        const data = await parseJsonSafe(res);
+        updateStatusUI(data.isOpen, data.round, data.luckyNumber);
+      } catch (err) {
+        showAlert('ดึงสถานะเริ่มต้นไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    // 2. กดปุ่มเปิด/ปิดระบบเกม -> เรียก Action: toggleStatus
+    async function toggleGameStatus(targetStatus) {
+      const btnOpen = document.getElementById('btn-open');
+      const btnLock = document.getElementById('btn-lock');
+      btnOpen.disabled = true;
+      btnLock.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'toggleStatus',
+            status: targetStatus
+          })
+        });
+        const data = await parseJsonSafe(res);
+
+        if (!data.success) {
+          showAlert(data.message || 'ไม่สามารถเปลี่ยนสถานะได้', 'error');
+          return;
+        }
+
+        updateStatusUI(data.isOpen, data.round);
+        showAlert(data.message || ('เปลี่ยนสถานะเป็น ' + data.statusText + ' เรียบร้อยแล้ว'), 'success');
+      } catch (err) {
+        showAlert('สั่งเปลี่ยนสถานะไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        btnOpen.disabled = false;
+        btnLock.disabled = false;
+      }
+    }
+
+    // 3. กดสุ่มเลขนำโชค -> เรียก Action: drawLuckyNumber พร้อมแอนิเมชันลุ้นเลข
+    async function drawLuckyNumber() {
+      if (isRolling) return;
+      isRolling = true;
+
+      const btn = document.getElementById('btn-roll');
+      const numEl = document.getElementById('lucky-display-num');
+      btn.disabled = true;
+      btn.textContent = 'กำลังสุ่มเลข...';
+      numEl.classList.remove('pop');
+      numEl.classList.add('rolling');
+
+      // แอนิเมชันหมุนเลขระหว่างรอผลจริงจากหลังบ้าน
+      const rollTimer = setInterval(function () {
+        numEl.textContent = Math.floor(Math.random() * 10) + 1;
+      }, 75);
+
+      const startTime = Date.now();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'drawLuckyNumber' })
+        });
+        const data = await parseJsonSafe(res);
+
+        // ให้แอนิเมชันหมุนอย่างน้อย ~1.0 วินาทีเพื่อความลุ้น
+        const elapsed = Date.now() - startTime;
+        if (elapsed < 1000) {
+          await new Promise(function (r) { setTimeout(r, 1000 - elapsed); });
+        }
+
+        clearInterval(rollTimer);
+        numEl.classList.remove('rolling');
+
+        if (!data.success) {
+          numEl.textContent = '-';
+          showAlert(data.message || 'สุ่มเลขนำโชคไม่สำเร็จ', 'error');
+          return;
+        }
+
+        // แสดงเลขที่สุ่มได้จริงจากหลังบ้าน
+        numEl.textContent = data.luckyNumber;
+        void numEl.offsetWidth; // trigger animation รอบใหม่
+        numEl.classList.add('pop');
+
+        showAlert(data.message || ('สุ่มได้เลขนำโชค: ' + data.luckyNumber), 'success');
+      } catch (err) {
+        clearInterval(rollTimer);
+        numEl.classList.remove('rolling');
+        numEl.textContent = '-';
+        showAlert('สุ่มเลขนำโชคไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'สุ่มเลขนำโชค (1–10)';
+        isRolling = false;
+      }
+    }
+
+    // 4. ดึงคะแนน Top 10 Leaderboard -> เรียก Action: getLeaderboard (กดซ้ำได้ตลอด)
+    async function loadLeaderboard() {
+      const btn = document.getElementById('btn-leaderboard');
+      const tbody = document.getElementById('leaderboard-body');
+      btn.disabled = true;
+      btn.textContent = 'กำลังดึงคะแนน...';
+
+      try {
+        const res = await fetch(API_URL + '?action=getLeaderboard', { method: 'GET' });
+        const data = await parseJsonSafe(res);
+
+        if (!data.success) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty-row">' + (data.message || 'ไม่สามารถดึงข้อมูลคะแนนได้') + '</td></tr>';
+          return;
+        }
+
+        const players = data.players || [];
+        if (players.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty-row">ยังไม่มีข้อมูลผู้เล่นในแท็บ LeaderBoard</td></tr>';
+        } else {
+          tbody.innerHTML = players.map(function (p, i) {
+            const rank = p.rank || (i + 1);
+            const rankClass = rank <= 3 ? ('rank-' + rank) : '';
+            return (
+              '<tr>' +
+                '<td class="center"><span class="rank-badge ' + rankClass + '">' + rank + '</span></td>' +
+                '<td class="player-id">' + p.id + '</td>' +
+                '<td class="right nav-amount">' + formatNAV(p.nav) + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        const now = new Date();
+        document.getElementById('last-updated').textContent =
+          'อัปเดตล่าสุด: ' + now.toLocaleTimeString('th-TH');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-row">เชื่อมต่อไม่สำเร็จ: ' + err.message + '</td></tr>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ดึงคะแนนล่าสุด (Refresh Scores)';
+      }
+    }
+  </script>
+</body>
+</html>
